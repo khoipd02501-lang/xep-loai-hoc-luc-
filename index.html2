@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xếp Loại Học Lực</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 20px 80px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 32px;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #999;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+        }
+
+        .form-wrapper {
+            background: linear-gradient(135deg, #f5f7ff 0%, #fafbff 100%);
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            border: 2px solid #f0f0f0;
+        }
+
+        .subjects-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            color: #333;
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .label-icon {
+            font-size: 18px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            background-color: white;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            background-color: #f8f9ff;
+        }
+
+        input[type="number"].error {
+            border-color: #e17055;
+            background-color: #fff5f5;
+        }
+
+        input[type="number"].error:focus {
+            box-shadow: 0 0 0 4px rgba(225, 112, 85, 0.1);
+        }
+
+        input[type="number"]::placeholder {
+            color: #ccc;
+        }
+
+        .error-message {
+            color: #e17055;
+            font-size: 12px;
+            margin-top: 6px;
+            display: none;
+            animation: shake 0.3s ease-in-out;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .form-group-full {
+            grid-column: 1 / -1;
+        }
+
+        .result-section {
+            background: linear-gradient(135deg, #f5f7ff 0%, #fafbff 100%);
+            padding: 30px;
+            border-radius: 20px;
+            border: 2px solid #f0f0f0;
+            margin-bottom: 25px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .result-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .result-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .result-label {
+            color: #666;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .result-value {
+            color: #667eea;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .ranking-box {
+            text-align: center;
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s ease-out;
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .ranking-box.show {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .ranking-label {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            opacity: 0.9;
+        }
+
+        .ranking-value {
+            font-size: 42px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .congratulations {
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 15px;
+            line-height: 1.5;
+            opacity: 0.95;
+        }
+
+        .ranking-gioi {
+            background: linear-gradient(135deg, #00b894 0%, #00a083 100%);
+            color: white;
+            box-shadow: 0 12px 35px rgba(0, 184, 148, 0.35);
+        }
+
+        .ranking-kha {
+            background: linear-gradient(135deg, #0984e3 0%, #0770d3 100%);
+            color: white;
+            box-shadow: 0 12px 35px rgba(9, 132, 227, 0.35);
+        }
+
+        .ranking-trungbinh {
+            background: linear-gradient(135deg, #fdcb6e 0%, #f39c12 100%);
+            color: white;
+            box-shadow: 0 12px 35px rgba(253, 203, 110, 0.35);
+        }
+
+        .ranking-yeu {
+            background: linear-gradient(135deg, #e17055 0%, #d63031 100%);
+            color: white;
+            box-shadow: 0 12px 35px rgba(225, 112, 85, 0.35);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-calculate {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-calculate:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-calculate:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-reset {
+            background-color: #f5f5f5;
+            color: #333;
+            border: 2px solid #e0e0e0;
+        }
+
+        .btn-reset:hover {
+            background-color: #f0f0f0;
+            border-color: #d0d0d0;
+            transform: translateY(-3px);
+        }
+
+        .btn-reset:active {
+            transform: translateY(-1px);
+        }
+
+        .info-section {
+            background: linear-gradient(135deg, #fafbff 0%, #f5f7ff 100%);
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #333;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .info-criteria {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .criteria-item {
+            padding: 10px;
+            background: white;
+            border-radius: 10px;
+            border-left: 3px solid #667eea;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .criteria-item.gioi {
+            border-left-color: #00b894;
+        }
+
+        .criteria-item.kha {
+            border-left-color: #0984e3;
+        }
+
+        .criteria-item.trungbinh {
+            border-left-color: #fdcb6e;
+        }
+
+        .criteria-item.yeu {
+            border-left-color: #e17055;
+        }
+
+        .criteria-label {
+            font-weight: 700;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .criteria-range {
+            color: #999;
+            font-size: 12px;
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                padding: 25px 20px;
+            }
+
+            .header h1 {
+                font-size: 26px;
+            }
+
+            .subjects-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .ranking-value {
+                font-size: 32px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .info-criteria {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>📚 Xếp Loại Học Lực</h1>
+            <p class="subtitle">Nhập điểm 5 môn để xem xếp loại tổng hợp</p>
+        </div>
+
+        <!-- Form -->
+        <div class="form-wrapper">
+            <div class="subjects-grid">
+                <!-- Toán -->
+                <div class="form-group">
+                    <label for="toan">
+                        <span class="label-icon">🔢</span> Toán
+                    </label>
+                    <div class="input-wrapper">
+                        <input 
+                            type="number" 
+                            id="toan" 
+                            placeholder="0-10"
+                            min="0"
+                            max="10"
+                            step="0.5"
+                        >
+                        <div class="error-message" id="error-toan"></div>
+                    </div>
+                </div>
+
+                <!-- Văn -->
+                <div class="form-group">
+                    <label for="van">
+                        <span class="label-icon">✍️</span> Văn
+                    </label>
+                    <div class="input-wrapper">
+                        <input 
+                            type="number" 
+                            id="van" 
+                            placeholder="0-10"
+                            min="0"
+                            max="10"
+                            step="0.5"
+                        >
+                        <div class="error-message" id="error-van"></div>
+                    </div>
+                </div>
+
+                <!-- Tiếng Anh -->
+                <div class="form-group">
+                    <label for="anh">
+                        <span class="label-icon">🌐</span> Tiếng Anh
+                    </label>
+                    <div class="input-wrapper">
+                        <input 
+                            type="number" 
+                            id="anh" 
+                            placeholder="0-10"
+                            min="0"
+                            max="10"
+                            step="0.5"
+                        >
+                        <div class="error-message" id="error-anh"></div>
+                    </div>
+                </div>
+
+                <!-- Lý -->
+                <div class="form-group">
+                    <label for="ly">
+                        <span class="label-icon">⚡</span> Lý
+                    </label>
+                    <div class="input-wrapper">
+                        <input 
+                            type="number" 
+                            id="ly" 
+                            placeholder="0-10"
+                            min="0"
+                            max="10"
+                            step="0.5"
+                        >
+                        <div class="error-message" id="error-ly"></div>
+                    </div>
+                </div>
+
+                <!-- Hóa -->
+                <div class="form-group">
+                    <label for="hoa">
+                        <span class="label-icon">🧪</span> Hóa
+                    </label>
+                    <div class="input-wrapper">
+                        <input 
+                            type="number" 
+                            id="hoa" 
+                            placeholder="0-10"
+                            min="0"
+                            max="10"
+                            step="0.5"
+                        >
+                        <div class="error-message" id="error-hoa"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="button-group">
+                <button class="btn btn-calculate" onclick="calculateResult()">
+                    ✓ Tính Toán
+                </button>
+                <button class="btn btn-reset" onclick="resetForm()">
+                    🔄 Làm Lại
+                </button>
+            </div>
+        </div>
+
+        <!-- Result Section -->
+        <div class="result-section">
+            <div class="ranking-box" id="rankingBox">
+                <div class="ranking-label">Xếp Loại Tổng Hợp</div>
+                <div class="ranking-value" id="rankingValue">-</div>
+                <div class="congratulations" id="congratulations"></div>
+            </div>
+
+            <div class="result-item">
+                <span class="result-label">Điểm Trung Bình</span>
+                <span class="result-value" id="diemTB">-</span>
+            </div>
+
+            <div class="result-item">
+                <span class="result-label">Tổng Điểm</span>
+                <span class="result-value" id="tongDiem">-</span>
+            </div>
+
+            <div class="result-item">
+                <span class="result-label">Môn Cao Nhất</span>
+                <span class="result-value" id="monCaoNhat">-</span>
+            </div>
+
+            <div class="result-item">
+                <span class="result-label">Môn Thấp Nhất</span>
+                <span class="result-value" id="monThapNhat">-</span>
+            </div>
+        </div>
+
+        <!-- Info Section -->
+        <div class="info-section">
+            <div class="info-title">📋 Tiêu Chuẩn Xếp Loại</div>
+            <div class="info-criteria">
+                <div class="criteria-item gioi">
+                    <span class="criteria-label">🌟 Giỏi</span>
+                    <span class="criteria-range">≥ 8.0</span>
+                </div>
+                <div class="criteria-item kha">
+                    <span class="criteria-label">💪 Khá</span>
+                    <span class="criteria-range">6.5 - 7.9</span>
+                </div>
+                <div class="criteria-item trungbinh">
+                    <span class="criteria-label">📊 Trung Bình</span>
+                    <span class="criteria-range">5.0 - 6.4</span>
+                </div>
+                <div class="criteria-item yeu">
+                    <span class="criteria-label">⚠️ Yếu</span>
+                    <span class="criteria-range">&lt; 5.0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const subjects = ['toan', 'van', 'anh', 'ly', 'hoa'];
+        const inputs = {};
+        const errorMessages = {};
+
+        // Lấy references
+        subjects.forEach(subject => {
+            inputs[subject] = document.getElementById(subject);
+            errorMessages[subject] = document.getElementById(`error-${subject}`);
+        });
+
+        const diemTBDisplay = document.getElementById('diemTB');
+        const tongDiemDisplay = document.getElementById('tongDiem');
+        const monCaoNhatDisplay = document.getElementById('monCaoNhat');
+        const monThapNhatDisplay = document.getElementById('monThapNhat');
+        const rankingBox = document.getElementById('rankingBox');
+        const rankingValue = document.getElementById('rankingValue');
+        const congratulations = document.getElementById('congratulations');
+
+        // Subject labels
+        const subjectLabels = {
+            toan: 'Toán',
+            van: 'Văn',
+            anh: 'Tiếng Anh',
+            ly: 'Lý',
+            hoa: 'Hóa'
+        };
+
+        // Câu chúc mừng cho từng xếp loại
+        const congratulationsMessages = {
+            gioi: [
+                '🎉 Xuất sắc! Bạn đã đạt xếp loại Giỏi. Hãy tiếp tục cố gắng nhé!',
+                '⭐ Tuyệt vời! Kết quả học tập của bạn rất ấn tượng!',
+                '🏆 Quá tuyệt! Bạn là một học sinh xuất sắc!',
+                '💎 Rất tốt! Hãy giữ vững thành tích này!',
+                '🚀 Tuyệt hảo! Bạn đang đi đúng hướng!'
+            ],
+            kha: [
+                '👍 Rất tốt! Bạn đã đạt xếp loại Khá. Cố gắng thêm một chút nữa nhé!',
+                '💪 Tốt lắm! Kết quả của bạn đáng được ghi nhận!',
+                '⚡ Ấn tượng! Tiếp tục nỗ lực để đạt được xếp loại Giỏi nhé!',
+                '📈 Tuyệt! Bạn đang tiến bộ rõ rệt!',
+                '✨ Rất hay! Hãy cố gắng hơn nữa!'
+            ],
+            trungbinh: [
+                '📚 Bạn đã đạt xếp loại Trung Bình. Hãy cố gắng thêm để cải thiện!',
+                '💡 Đó là một bước tiến! Hãy ôn tập lại từng môn học nhé!',
+                '🎯 Vẫn còn chỗ để phát triển. Bạn có thể làm tốt hơn!',
+                '📖 Hãy tập trung hơn vào các môn yếu!',
+                '🌱 Bạn đang học hỏi. Tiếp tục nỗ lực nhé!'
+            ],
+            yeu: [
+                '⚠️ Bạn đã đạt xếp loại Yếu. Đừng nản chi, cố gắng lên nhé!',
+                '📝 Cần phải ôn tập thêm! Hãy yêu cầu giúp đỡ từ thầy cô và bạn bè!',
+                '🔥 Đây là cơ hội để bạn cải thiện! Hãy bắt đầu lại với quyết tâm!',
+                '💪 Không sao đâu! Hãy cố gắng hơn trong lần tới!',
+                '🎓 Hãy tìm hiểu kỹ từng bài học. Bạn chắc chắn sẽ tiến bộ!'
+            ]
+        };
+
+        // Add event listeners
+        subjects.forEach(subject => {
+            inputs[subject].addEventListener('input', clearError);
+            inputs[subject].addEventListener('blur', validateInput);
+        });
+
+        function clearError(e) {
+            const subject = e.target.id;
+            inputs[subject].classList.remove('error');
+            errorMessages[subject].classList.remove('show');
+            errorMessages[subject].textContent = '';
+        }
+
+        function validateInput(e) {
+            const subject = e.target.id;
+            const value = parseFloat(inputs[subject].value);
+
+            if (inputs[subject].value === '') {
+                return true;
+            }
+
+            if (isNaN(value) || value < 0 || value > 10) {
+                inputs[subject].classList.add('error');
+                errorMessages[subject].textContent = 'Nhập số từ 0 đến 10!';
+                errorMessages[subject].classList.add('show');
+                return false;
+            }
+
+            return true;
+        }
+
+        function getRandomMessage(ranking) {
+            const messages = congratulationsMessages[ranking];
+            return messages[Math.floor(Math.random() * messages.length)];
+        }
+
+        function calculateResult() {
+            // Validate all inputs
+            let allValid = true;
+            let hasAnyValue = false;
+
+            subjects.forEach(subject => {
+                const value = inputs[subject].value;
+                if (value !== '') {
+                    hasAnyValue = true;
+                    if (!validateInput({ target: inputs[subject] })) {
+                        allValid = false;
+                    }
+                }
+            });
+
+            if (!hasAnyValue) {
+                alert('⚠️ Vui lòng nhập ít nhất 1 điểm!');
+                return;
+            }
+
+            if (!allValid) {
+                alert('❌ Vui lòng kiểm tra lại các điểm nhập!');
+                return;
+            }
+
+            // Get all valid scores
+            const scores = {};
+            subjects.forEach(subject => {
+                if (inputs[subject].value !== '') {
+                    scores[subject] = parseFloat(inputs[subject].value);
+                }
+            });
+
+            const validScores = Object.values(scores);
+            const numScores = validScores.length;
+
+            // Calculate average
+            const diemTB = validScores.reduce((a, b) => a + b, 0) / numScores;
+            const tongDiem = validScores.reduce((a, b) => a + b, 0);
+
+            // Find max and min
+            const maxScore = Math.max(...validScores);
+            const minScore = Math.min(...validScores);
+
+            const monCaoNhat = Object.entries(scores)
+                .find(([_, score]) => score === maxScore)[0];
+            const monThapNhat = Object.entries(scores)
+                .find(([_, score]) => score === minScore)[0];
+
+            // Determine ranking
+            let ranking = '';
+            let rankingClass = '';
+
+            if (diemTB >= 8.0) {
+                ranking = 'gioi';
+            } else if (diemTB >= 6.5) {
+                ranking = 'kha';
+            } else if (diemTB >= 5.0) {
+                ranking = 'trungbinh';
+            } else {
+                ranking = 'yeu';
+            }
+
+            // Display results
+            diemTBDisplay.textContent = diemTB.toFixed(2);
+            tongDiemDisplay.textContent = tongDiem.toFixed(2);
+            monCaoNhatDisplay.textContent = `${subjectLabels[monCaoNhat]} (${maxScore})`;
+            monThapNhatDisplay.textContent = `${subjectLabels[monThapNhat]} (${minScore})`;
+
+            // Determine ranking class and display
+            const rankingTexts = {
+                gioi: 'Giỏi',
+                kha: 'Khá',
+                trungbinh: 'Trung Bình',
+                yeu: 'Yếu'
+            };
+
+            const rankingClasses = {
+                gioi: 'ranking-gioi',
+                kha: 'ranking-kha',
+                trungbinh: 'ranking-trungbinh',
+                yeu: 'ranking-yeu'
+            };
+
+            rankingValue.textContent = rankingTexts[ranking];
+            congratulations.textContent = getRandomMessage(ranking);
+            rankingBox.className = `ranking-box ${rankingClasses[ranking]} show`;
+        }
+
+        function resetForm() {
+            subjects.forEach(subject => {
+                inputs[subject].value = '';
+                inputs[subject].classList.remove('error');
+                errorMessages[subject].classList.remove('show');
+                errorMessages[subject].textContent = '';
+            });
+
+            diemTBDisplay.textContent = '-';
+            tongDiemDisplay.textContent = '-';
+            monCaoNhatDisplay.textContent = '-';
+            monThapNhatDisplay.textContent = '-';
+            rankingBox.classList.remove('show');
+            congratulations.textContent = '';
+
+            inputs.toan.focus();
+        }
+    </script>
+</body>
+</html>
